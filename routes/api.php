@@ -7,6 +7,8 @@ use App\Http\Controllers\Api\V1\ArticuloController;
 use App\Http\Controllers\Api\V1\DashboardController;
 use App\Http\Controllers\Api\V1\UsuarioController;
 use App\Http\Controllers\Api\V1\EstatusVentaController;
+use App\Http\Controllers\Api\V1\TemporadasController;
+use App\Http\Controllers\Api\V1\DisenosController;
 Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
     return $request->user()->load('roles');
 });
@@ -16,6 +18,8 @@ Route::prefix('v1')->group(function () {
     Route::get('/categorias', [CategoriaController::class, 'index']);
     Route::get('/articulos', [ArticuloController::class, 'index']);
     Route::get('/articulos/{articulo}', [ArticuloController::class, 'show']);
+    Route::get('/temporadas', [TemporadasController::class, 'index']);
+    Route::get('/disenos', [DisenosController::class, 'index']);
     
     // Rutas privadas (Admin)
     Route::middleware(['auth:sanctum', 'role:admin|user', 'verified'])->prefix('admin')->group(function () {
@@ -36,5 +40,9 @@ Route::prefix('v1')->group(function () {
         Route::put('/estatus-venta/{estatus_venta}', [EstatusVentaController::class, 'update']);
         Route::delete('/estatus-venta/{estatus_venta}', [EstatusVentaController::class, 'destroy']);
         Route::post('/estatus-venta/{estatus_venta}/activar', [EstatusVentaController::class, 'activar']);
+        Route::post('/temporadas', [TemporadasController::class, 'store']);
+        Route::put('/temporadas/{temporada}', [TemporadasController::class, 'update']);
+        Route::post('/disenos', [DisenosController::class, 'store']);
+        Route::delete('/disenos/{diseno}', [DisenosController::class, 'destroy']);
     });
 });
