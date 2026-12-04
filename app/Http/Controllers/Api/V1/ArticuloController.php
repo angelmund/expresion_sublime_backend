@@ -156,4 +156,45 @@ class ArticuloController extends Controller
 
         return response()->json(['status' => true, 'message' => 'Producto activado correctamente'], 200);
     }
+
+    public function disponibles3D()
+    {
+        $articulos = Articulo::with([
+                'categoria:id,nombre',
+                'medidas:id,nombre',
+            ])
+            ->where('activo', true)
+            ->whereHas('categoria', function ($q) {
+                $q->whereIn('nombre', ['Taza', 'Termo', 'Lámina', 'Lamina', 'Placa']);
+            })
+            ->orderBy('id')
+            ->get()
+            ->map(function ($art) {
+                $catLower = mb_strtolower($art->categoria?->nombre ?? '');
+                $modelo3d = match (true) {
+                    str_contains($catLower, 'termo') => 'termo-20oz',
+                    str_contains($catLower, 'lámina') || str_contains($catLower, 'lamina') || str_contains($catLower, 'placa') => 'lamina-aluminio',
+                    default => 'taza-11oz',
+                };
+
+                return [
+                    'id'               => $art->id,
+                    'nombre'           => $art->nombre,
+                    'descripcion'      => $art->descripcion,
+                    'precio_base'      => (float) $art->precio_base,
+                    'precio_descuento' => $art->precio_descuento ? (float) $art->precio_descuento : null,
+                    'precio_final'     => (float) ($art->precio_descuento ?? $art->precio_base),
+                    'stock'            => $art->stock,
+                    'categoria_id'     => $art->categoria_id,
+                    'categoria_nombre' => $art->categoria?->nombre,
+                    'modelo_3d'        => $modelo3d,
+                    'medidas'          => $art->medidas->map(fn ($m) => [
+                        'id'     => $m->id,
+                        'nombre' => $m->nombre,
+                    ])->values(),
+                ];
+            });
+
+        return response()->json($articulos);
+    }
 }

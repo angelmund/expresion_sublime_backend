@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('nombre');
             $table->string('slug')->unique();
             $table->text('descripcion')->nullable();
+            $table->integer('orden')->nullable();
             $table->boolean('activo')->default(true);
             $table->timestamps();
         });

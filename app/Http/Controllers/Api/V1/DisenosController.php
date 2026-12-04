@@ -34,12 +34,14 @@ class DisenosController extends Controller
             return [
                 'id' => $d->id,
                 'nombre' => $d->nombre,
-                'imagen_url' => asset('storage/' . ltrim($d->imagen, '/')),
+                'imagen_url' => url('/api/v1/storage-media/' . ltrim($d->imagen, '/')),
                 'categoria_id' => $d->categoria_id,
                 'categoria_nombre' => $d->categoria?->nombre,
                 'temporada_id' => $d->temporada_id,
                 'temporada_nombre' => $d->temporada?->nombre,
                 'temporada_slug' => $d->temporada?->slug,
+                'temporada_descripcion' => $d->temporada?->descripcion,
+                'temporada_orden' => $d->temporada?->orden,
             ];
         });
 

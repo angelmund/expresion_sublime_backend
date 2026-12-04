@@ -20,6 +20,28 @@ Route::prefix('v1')->group(function () {
     Route::get('/articulos/{articulo}', [ArticuloController::class, 'show']);
     Route::get('/temporadas', [TemporadasController::class, 'index']);
     Route::get('/disenos', [DisenosController::class, 'index']);
+    Route::get('/articulos-3d', [ArticuloController::class, 'disponibles3D']);
+    Route::get('/storage-media/{path}', function (string $path) {
+        $rutaLimpia = ltrim($path, '/');
+
+        // 1. Bloquea saltos de directorio y restringe estrictamente a carpetas del catálogo
+        if (
+            str_contains($rutaLimpia, '..') ||
+            ! preg_match('#^(disenos|articulos)/[a-zA-Z0-9_\-/]+\.(png|jpg|jpeg|webp)$#i', $rutaLimpia)
+        ) {
+            abort(404);
+        }
+
+        $disk = \Illuminate\Support\Facades\Storage::disk('public');
+        if (! $disk->exists($rutaLimpia)) {
+            abort(404);
+        }
+
+        // 2. Devuelve el archivo con caché de 7 días para no saturar PHP
+        return response()->file($disk->path($rutaLimpia), [
+            'Cache-Control' => 'public, max-age=604800',
+        ]);
+    })->where('path', '.*');
     
     // Rutas privadas (Admin)
     Route::middleware(['auth:sanctum', 'role:admin|user', 'verified'])->prefix('admin')->group(function () {
