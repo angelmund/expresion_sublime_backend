@@ -20,11 +20,10 @@ class DisenosSeeder extends Seeder
             return;
         }
 
-        // Ajusta las claves al nombre de tus subcarpetas y los valores al nombre o ID real en `categorias`
         $mapaCategorias = [
-            'tazas'   => DB::table('categorias')->where('nombre', 'like', '%Taza%')->value('id'),
-            'termos'  => DB::table('categorias')->where('nombre', 'like', '%Termo%')->value('id'),
-            'laminas' => DB::table('categorias')->where('nombre', 'like', '%Lámina%')->orWhere('nombre', 'like', '%Lamina%')->value('id'),
+            'tazas'  => DB::table('categorias')->where('nombre', 'like', '%Taza%')->value('id'),
+            'termos' => DB::table('categorias')->where('nombre', 'like', '%Termo%')->value('id'),
+            'placa'  => DB::table('categorias')->where('nombre', 'like', '%Lámina%')->orWhere('nombre', 'like', '%Lamina%')->value('id'),
         ];
 
         $temporadasPorSlug = DB::table('temporadas')->pluck('id', 'slug');
@@ -38,7 +37,6 @@ class DisenosSeeder extends Seeder
                 continue;
             }
 
-            // Ruta relativa dentro de assets/disenos, ej: "tazas/navidad/taza-reno-01.png"
             $relativa = str_replace('\\', '/', Str::after($archivo->getPathname(), $origenBase . DIRECTORY_SEPARATOR));
             $partes = explode('/', $relativa);
 
@@ -55,13 +53,12 @@ class DisenosSeeder extends Seeder
                 continue;
             }
 
-            // Si hay subcarpeta de temporada (ej. "navidad") y no es "general", buscamos su ID
+            // Str::slug('dia_del_padre') -> 'dia-del-padre'
             $carpetaTemporada = count($partes) >= 3 ? Str::slug($partes[1]) : null;
             $temporadaId = ($carpetaTemporada && $carpetaTemporada !== 'general')
                 ? ($temporadasPorSlug[$carpetaTemporada] ?? null)
                 : null;
 
-            // Copiamos la imagen al disco público de Laravel (storage/app/public/disenos/...)
             $rutaDestinoStorage = 'disenos/' . $relativa;
             Storage::disk('public')->put($rutaDestinoStorage, File::get($archivo->getPathname()));
 
