@@ -65,6 +65,8 @@ Route::prefix('v1')->group(function () {
         Route::post('/temporadas', [TemporadasController::class, 'store']);
         Route::put('/temporadas/{temporada}', [TemporadasController::class, 'update']);
         Route::post('/disenos', [DisenosController::class, 'store']);
+        Route::post('/disenos/{diseno}', [DisenosController::class, 'update']);
+        Route::post('/disenos/bulk', [DisenosController::class, 'storeBulk']);
         Route::delete('/disenos/{diseno}', [DisenosController::class, 'destroy']);
     });
 });
