@@ -46,10 +46,10 @@ class AppServiceProvider extends ServiceProvider
         });
 
         ResetPassword::createUrlUsing(function (object $notifiable, string $token) {
-            $frontendUrl = env('FRONTEND_URL', 'http://localhost:5173');
+            $frontendUrl = rtrim(config('app.frontend_url'), '/');
             $email = urlencode($notifiable->getEmailForPasswordReset());
-            
-            return $frontendUrl . '/reset-password/' . $token . '?email=' . $email;
+
+            return "{$frontendUrl}/reset-password/{$token}?email={$email}";
         });
 
         
