@@ -53,14 +53,16 @@ class AppServiceProvider extends ServiceProvider
         });
 
         
-        ResetPassword::toMailUsing(function (object $notifiable, string $url) {
+        ResetPassword::toMailUsing(function (object $notifiable, string $token) {
+            $frontendUrl = rtrim(config('app.frontend_url', env('FRONTEND_URL', 'https://expresionsublime.com')), '/');
+            $email = urlencode($notifiable->getEmailForPasswordReset());
+            $url = "{$frontendUrl}/reset-password/{$token}?email={$email}";
+
             return (new MailMessage)
                 ->subject('Recuperación de contraseña - Expresión Sublime')
                 ->greeting('¡Hola!')
                 ->line('Recibes este correo porque solicitaste un restablecimiento de contraseña para tu cuenta.')
                 ->action('Restablecer Contraseña', $url)
-                // ->line('Si tienes problemas con el botón, copia y pega el siguiente enlace en tu navegador:')
-                // ->line($url)
                 ->line('Este enlace expirará en 60 minutos.')
                 ->line('Si no solicitaste este cambio, no es necesario realizar ninguna acción.')
                 ->salutation('El equipo de Expresión Sublime');
