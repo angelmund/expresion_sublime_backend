@@ -30,6 +30,7 @@ class RegisteredUserController extends Controller
         $user = User::create([
             'name' => $request->name,
             'email' => $request->email,
+            'activo' => true,
             'password' => Hash::make($request->string('password')),
         ]);
 
