@@ -14,7 +14,7 @@ class CategoriaController extends Controller
     public function index()
     {
         
-        if (Auth::check() && Auth::user()->hasAnyRole(['admin', 'user'])) {
+       if (Auth::check() && Auth::user()->activo && Auth::user()->hasAnyRole(['admin', 'user'])) {
             $categorias = Categoria::select('id', 'nombre', 'descripcion', 'activo', 'slug', 'imagen')->get();
         } else {
             $categorias = Categoria::select('id', 'nombre', 'descripcion', 'activo', 'slug', 'imagen')
@@ -32,7 +32,7 @@ class CategoriaController extends Controller
     }
     public function store(Request $request)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -61,7 +61,7 @@ class CategoriaController extends Controller
 
     public function show(Categoria $categoria)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -70,7 +70,7 @@ class CategoriaController extends Controller
 
     public function update(Request $request, Categoria $categoria)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -102,7 +102,7 @@ class CategoriaController extends Controller
 
     public function destroy(Categoria $categoria)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -114,7 +114,7 @@ class CategoriaController extends Controller
 
     public function activar(Categoria $categoria)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 

@@ -7,11 +7,15 @@ use App\Models\Articulo;
 use App\Models\Categoria;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class DashboardController extends Controller
 {
     public function index()
     {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
         $totalProductos = Articulo::count();
         $totalCategorias = Categoria::count();
         $totalUsuarios = User::count();

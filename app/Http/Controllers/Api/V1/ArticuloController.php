@@ -13,7 +13,7 @@ class ArticuloController extends Controller
     public function index()
     {
         // 1. Permitimos el acceso a 'admin' y a 'user'
-        if (Auth::check() && Auth::user()->hasAnyRole(['admin', 'user'])) {
+       if (Auth::check() && Auth::user()->activo && Auth::user()->hasAnyRole(['admin', 'user'])) {
             $articulos = Articulo::with(['categoria', 'medidas'])->get();
             
             // Transformamos la ruta de la imagen en una URL completa para React
@@ -80,7 +80,7 @@ class ArticuloController extends Controller
 
     public function show(Articulo $articulo)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -95,7 +95,7 @@ class ArticuloController extends Controller
 
     public function update(Request $request, Articulo $articulo)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -130,7 +130,7 @@ class ArticuloController extends Controller
 
     public function destroy(Articulo $articulo)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 
@@ -147,7 +147,7 @@ class ArticuloController extends Controller
 
     public function activar(Articulo $articulo)
     {
-        if (!Auth::check() || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
             return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
         }
 

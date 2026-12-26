@@ -9,7 +9,7 @@ use App\Http\Controllers\Api\V1\UsuarioController;
 use App\Http\Controllers\Api\V1\EstatusVentaController;
 use App\Http\Controllers\Api\V1\TemporadasController;
 use App\Http\Controllers\Api\V1\DisenosController;
-Route::middleware(['auth:sanctum'])->get('/user', function (Request $request) {
+Route::middleware(['auth:sanctum', 'active'])->get('/user', function (Request $request) {
     return $request->user()->load('roles');
 });
 
@@ -44,7 +44,7 @@ Route::prefix('v1')->group(function () {
     })->where('path', '.*');
     
     // Rutas privadas (Admin)
-    Route::middleware(['auth:sanctum', 'role:admin|user', 'verified'])->prefix('admin')->group(function () {
+    Route::middleware(['auth:sanctum','active', 'role:admin|user', 'verified'])->prefix('admin')->group(function () {
         Route::get('/dashboard-stats', [DashboardController::class, 'index']);
         Route::post('/categorias', [CategoriaController::class, 'store']);
         Route::post('/categorias/{categoria}', [CategoriaController::class, 'update']);

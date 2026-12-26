@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Support\Facades\Auth;
 
 class DisenosController extends Controller
 {
@@ -51,6 +52,9 @@ class DisenosController extends Controller
 
     public function store(Request $request)
     {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
         $validated = $request->validate([
             'nombre'       => 'sometimes|required|string|max:150',
             'categoria_id' => 'sometimes|required|exists:categorias,id',
@@ -95,6 +99,10 @@ class DisenosController extends Controller
 
     public function update(Request $request, Disenos $diseno)
     {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
+
         $validated = $request->validate([
             'nombre'       => 'sometimes|required|string|max:150',
             'categoria_id' => 'sometimes|required|exists:categorias,id',
@@ -183,6 +191,9 @@ class DisenosController extends Controller
 
     public function destroy(Disenos $diseno)
     {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
         if ($diseno->imagen && Storage::disk('public')->exists($diseno->imagen)) {
             Storage::disk('public')->delete($diseno->imagen);
         }
@@ -196,6 +207,9 @@ class DisenosController extends Controller
 
     private function resolverCarpeta(int $categoriaId, ?int $temporadaId): string
     {
+        if (!Auth::check() || !Auth::user()->activo || !Auth::user()->hasAnyRole(['admin', 'user'])) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
         $categoriaNombre = DB::table('categorias')->where('id', $categoriaId)->value('nombre') ?? 'general';
         $categoriaSlug = Str::slug($categoriaNombre);
 
