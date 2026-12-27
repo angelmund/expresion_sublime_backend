@@ -6,10 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class Temporadas extends Model
 {
-    protected $fillable = ['nombre', 'slug', 'activo'];
+    protected $fillable = ['nombre', 'slug', 'orden', 'activo'];
 
     public function disenos()
     {
-        return $this->hasMany(Disenos::class);
+        return $this->hasMany(Disenos::class, 'temporada_id');
     }
 }

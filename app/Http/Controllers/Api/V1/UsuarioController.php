@@ -26,7 +26,7 @@ class UsuarioController extends Controller
                 'name' => $user->name,
                 'email' => $user->email,
                 'is_admin' => $user->hasRole('admin'),
-                'activo' => $user->activo ?? true, // Ajusta si tu campo se llama 'activo'
+                'activo' => $user->activo ?? true,
                 'created_at' => $user->created_at,
             ];
         });
@@ -153,5 +153,23 @@ class UsuarioController extends Controller
         $user->save();
 
         return response()->json(['status' => true, 'message' => 'Usuario desactivado correctamente'], 200);
+    }
+
+    public function activar($id)
+    {
+        if (!Auth::check() || !Auth::user()->hasRole('admin')) {
+            return response()->json(['status' => false, 'message' => 'No autorizado'], 403);
+        }
+
+        $user = User::findOrFail($id);
+        
+        if ($user->id === Auth::id()) {
+            return response()->json(['status' => false, 'message' => 'No puedes activar tu propio usuario'], 403);
+        }
+
+        $user->activo = true;
+        $user->save();
+
+        return response()->json(['status' => true, 'message' => 'Usuario activado correctamente'], 200);
     }
 }
