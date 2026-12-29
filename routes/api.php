@@ -9,6 +9,8 @@ use App\Http\Controllers\Api\V1\UsuarioController;
 use App\Http\Controllers\Api\V1\EstatusVentaController;
 use App\Http\Controllers\Api\V1\TemporadasController;
 use App\Http\Controllers\Api\V1\DisenosController;
+use App\Http\Controllers\Api\V1\ContactoController;
+use App\Http\Controllers\Api\V1\SucursalController;
 Route::middleware(['auth:sanctum', 'active'])->get('/user', function (Request $request) {
     return $request->user()->load('roles');
 });
@@ -42,6 +44,9 @@ Route::prefix('v1')->group(function () {
             'Cache-Control' => 'public, max-age=604800',
         ]);
     })->where('path', '.*');
+    Route::post('/contacto', [ContactoController::class, 'store'])
+        ->middleware('throttle:5,1');
+    Route::get('/sucursal/contacto', [SucursalController::class, 'contactoPublico']);
     
     // Rutas privadas (Admin)
     Route::middleware(['auth:sanctum','active', 'role:admin|user', 'verified'])->prefix('admin')->group(function () {
@@ -77,5 +82,11 @@ Route::prefix('v1')->group(function () {
         Route::post('/disenos/{diseno}', [DisenosController::class, 'update']);
         Route::post('/disenos/bulk', [DisenosController::class, 'storeBulk']);
         Route::delete('/disenos/{diseno}', [DisenosController::class, 'destroy']);
+        Route::get('/redes-sociales', [SucursalController::class, 'redesCatalogo']);
+        Route::get('/sucursales', [SucursalController::class, 'index']);
+        Route::post('/sucursales', [SucursalController::class, 'store']);
+        Route::put('/sucursales/{sucursal}', [SucursalController::class, 'update']);
+        Route::delete('/sucursales/{sucursal}', [SucursalController::class, 'destroy']);
+        Route::post('/sucursales/{sucursal}/activar', [SucursalController::class, 'activar']);
     });
 });

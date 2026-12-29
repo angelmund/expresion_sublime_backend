@@ -39,5 +39,8 @@ class DatabaseSeeder extends Seeder
         $this->call([
             UsersSeeder::class,
         ]);
+        $this->call([
+            RedSocialSeeder::class,
+        ]);
     }
 }
